@@ -30,9 +30,15 @@ jobs:
       - name: Pytest
         run: pytest
       - name: Install gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        with:
-          version: v8.30.1
+        run: |
+          GITLEAKS_VERSION=8.30.1
+          TMP_DIR="$(mktemp -d)"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o "${TMP_DIR}/gitleaks.tar.gz"
+          tar -xzf "${TMP_DIR}/gitleaks.tar.gz" -C "${TMP_DIR}"
+          mkdir -p "$HOME/.local/bin"
+          install "${TMP_DIR}/gitleaks" "$HOME/.local/bin/gitleaks"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          gitleaks version
       - name: Gitleaks working tree
         run: gitleaks detect --source . --no-git --redact
       - name: Gitleaks git history
