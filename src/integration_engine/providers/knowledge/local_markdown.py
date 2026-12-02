@@ -4,6 +4,8 @@ from pathlib import Path
 
 
 class LocalMarkdownJournalProvider:
+    integration_mode = "local"
+
     def __init__(self, base_dir: Path) -> None:
         self.base_dir = base_dir
 

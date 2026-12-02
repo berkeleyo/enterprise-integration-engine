@@ -26,5 +26,6 @@ Implementation boundary notes:
 - Provider adapters are implemented as integration edges for AWS, Azure, Cloudflare, Confluence, SharePoint/Graph, ServiceNow, and Freshservice.
 - The default reference runtime path in `mcp_server/server.py` uses in-process demo cloud and ITSM providers for deterministic, credential-free demonstration output.
 - MCP protocol startup, tool registration, tool discovery, and workflow invocation are live-verified in repository automation.
+- Runtime mode selection is environment-driven; `get_runtime_capabilities` reports which providers are live, local, or simulated at execution time.
 
 The server defaults to stdio transport and can run streamable-http mode with an explicit bearer token.

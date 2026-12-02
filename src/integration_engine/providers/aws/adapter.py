@@ -6,6 +6,8 @@ from integration_engine.models.normalized import DependencyEdge, ResourceRef
 
 
 class AwsProvider:
+    integration_mode = "live"
+
     def __init__(self, region_name: str) -> None:
         self._ec2 = boto3.client("ec2", region_name=region_name)
         self._region = region_name

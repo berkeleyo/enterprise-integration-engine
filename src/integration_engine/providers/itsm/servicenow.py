@@ -7,6 +7,8 @@ from integration_engine.policies.security import SecurityPolicy
 
 
 class ServiceNowAdapter:
+    integration_mode = "live"
+
     def __init__(self, base_url: str, token: str, policy: SecurityPolicy) -> None:
         policy.assert_safe_url(base_url)
         self._client = httpx.Client(
