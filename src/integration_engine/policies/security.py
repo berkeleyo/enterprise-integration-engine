@@ -55,7 +55,7 @@ class SecurityPolicy(BaseModel):
 
     @staticmethod
     def sanitize_untrusted_text(content: str) -> str:
-        lowered = content.lower()
+        sanitized = content
         for pattern in INJECTION_PATTERNS:
-            lowered = re.sub(pattern, "[redacted-directive]", lowered)
-        return lowered
+            sanitized = re.sub(pattern, "[redacted-directive]", sanitized, flags=re.IGNORECASE)
+        return sanitized
