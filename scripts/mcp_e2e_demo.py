@@ -28,8 +28,11 @@ async def run_demo() -> int:
     env["JOURNALS_PATH"] = str(journals_path)
     env["APPROVAL_TOKEN"] = approval_token
 
+    local_entrypoint = (repo_root / ".venv" / "bin" / "enterprise-integration-engine").resolve()
+    command = str(local_entrypoint) if local_entrypoint.is_file() else "enterprise-integration-engine"
+
     server = StdioServerParameters(
-        command=str((repo_root / ".venv" / "bin" / "enterprise-integration-engine").resolve()),
+        command=command,
         args=[],
         env=env,
         cwd=str(repo_root),
