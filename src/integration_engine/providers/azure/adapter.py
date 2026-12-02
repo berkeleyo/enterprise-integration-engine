@@ -7,6 +7,8 @@ from integration_engine.models.normalized import DependencyEdge, ResourceRef
 
 
 class AzureProvider:
+    integration_mode = "live"
+
     def __init__(self, subscription_id: str) -> None:
         credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
         self._client = ResourceManagementClient(credential, subscription_id)

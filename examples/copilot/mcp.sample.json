@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "enterprise-integration-engine": {
+      "command": ".venv/bin/enterprise-integration-engine",
+      "args": [],
+      "env": {
+        "JOURNALS_PATH": "examples/journals",
+        "KNOWLEDGE_BACKEND": "local",
+        "AWS_LIVE_DISCOVERY_ENABLED": "false",
+        "AZURE_LIVE_DISCOVERY_ENABLED": "false",
+        "SERVICENOW_LIVE_ENABLED": "false",
+        "FRESHSERVICE_LIVE_ENABLED": "false"
+      }
+    }
+  }
+}

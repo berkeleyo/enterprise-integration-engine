@@ -8,7 +8,7 @@ This project is not a chatbot. It provides governed enterprise integration capab
 
 ## Release status
 
-- Version target: `v0.1.0`
+- Version target: `v0.2.0`
 - Support level: engineering reference implementation
 - Production claim: not production-certified
 
@@ -18,12 +18,29 @@ This project is not a chatbot. It provides governed enterprise integration capab
   - MCP server runtime using the official Python MCP SDK
   - Local Markdown knowledge provider
   - Workflow state machine, approval gate, and audit events
+- Conditionally live when environment credentials are provided:
+  - AWS read-only discovery via Boto3
+  - Azure read-only discovery via Azure Identity and Resource SDK
+  - ServiceNow or Freshservice search/create operations
+  - GitHub Markdown journal retrieval and update
 - Adapter implementations present but not live-validated in CI:
   - Confluence REST, SharePoint/Graph, generic knowledge REST
-  - AWS, Azure, Cloudflare discovery adapters
-  - ServiceNow and Freshservice adapters
+  - Cloudflare discovery adapter
 - Simulated behavior in default demo path:
   - Cloud discovery responses and ITSM ticket IDs from demo providers in the MCP server bootstrap
+
+## Runtime configuration model
+
+The MCP tool surface includes `get_runtime_capabilities`, which reports whether each integration path is running in live, local, or simulated mode.
+
+Key environment controls:
+
+- `KNOWLEDGE_BACKEND=local|github`
+- `AWS_LIVE_DISCOVERY_ENABLED=true`
+- `AZURE_LIVE_DISCOVERY_ENABLED=true` and `AZURE_SUBSCRIPTION_ID`
+- `SERVICENOW_LIVE_ENABLED=true` or `FRESHSERVICE_LIVE_ENABLED=true`
+- `APPROVAL_TOKEN` and `APPROVAL_SCOPE`
+- `EIE_ALLOWED_HOSTS` for explicit endpoint allowlisting
 
 ## CI policy
 
@@ -111,20 +128,48 @@ gitleaks git . --report-format sarif --report-path gitleaks-history.sarif
 .venv/bin/python scripts/mcp_e2e_demo.py
 ```
 
-4. The demo client session lists tools and invokes `run_reference_workflow` with:
+4. The demo client session:
+  - lists tools
+  - calls `get_runtime_capabilities`
+  - invokes `run_reference_workflow`
+
+5. The workflow invocation uses:
   - a synthetic correlation context
   - `journal_id=sample_incident`
-  - `cloud_target=aws` or `azure`
-  - `ticket_system=servicenow`
+  - `cloud_target` from `DEMO_CLOUD_TARGET` (`aws` or `azure`)
+  - `ticket_system` from `DEMO_TICKET_SYSTEM` (`servicenow` or `freshservice`)
   - `ticket_kind=incident`
   - a runtime approval token injected into both server environment and request payload
 
 Expected outcome:
 
-- Tool discovery returns `run_reference_workflow`.
+- Tool discovery returns `run_reference_workflow` and `get_runtime_capabilities`.
+- Runtime capabilities output explicitly identifies live vs simulated integrations.
 - Invocation returns workflow states, evidence, and a simulated ticket reference.
 - The journal file is updated with correlation and ticket reference audit details.
 - JSON evidence is written to `artifacts/mcp_e2e_demo_result.json`.
+
+## Live interoperability demonstration
+
+To execute live operations within explicit boundaries:
+
+```bash
+export AWS_LIVE_DISCOVERY_ENABLED=true
+export AWS_REGION=eu-west-2
+export AZURE_LIVE_DISCOVERY_ENABLED=true
+export AZURE_SUBSCRIPTION_ID=<your-subscription-id>
+export SERVICENOW_LIVE_ENABLED=true
+export SERVICENOW_BASE_URL=https://<instance>.service-now.com
+export SERVICENOW_TOKEN=<token>
+export EIE_ALLOWED_HOSTS=<instance>.service-now.com
+export APPROVAL_TOKEN=<approved-token>
+export APPROVAL_SCOPE=servicenow
+export DEMO_CLOUD_TARGET=aws
+export DEMO_TICKET_SYSTEM=servicenow
+.venv/bin/python scripts/mcp_e2e_demo.py
+```
+
+The demonstration remains read-only for cloud providers. External write operation scope is limited to ITSM ticket creation and requires explicit approval.
 
 ## Reference workflow
 
@@ -147,3 +192,9 @@ Expected outcome:
 - No background worker, distributed lock, or persistent audit database in this version.
 - No live credentialed integration tests run in public CI.
 - Gitleaks history scan depends on local commit history being present.
+
+## Additional documentation
+
+- `docs/ARCHITECTURE.md`
+- `docs/COPILOT_MCP.md`
+- `docs/INTEGRATION_RESULTS.md`

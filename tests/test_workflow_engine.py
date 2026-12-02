@@ -33,13 +33,18 @@ class FakeCloud:
 
 
 class FakeITSM:
+    def __init__(self) -> None:
+        self.last_draft: object | None = None
+
     def search_incidents(self, query: str) -> list[dict[str, str]]:
         return []
 
     def create_incident(self, draft: object) -> str:
+        self.last_draft = draft
         return "INC0001"
 
     def create_change(self, draft: object) -> str:
+        self.last_draft = draft
         return "CHG0001"
 
 
@@ -53,6 +58,82 @@ class FailingCloud(FakeCloud):
         raise RuntimeError("cloud discovery failed")
 
 
+class AwsCloud(FakeCloud):
+    integration_mode = "live"
+
+    def discover_resources(self, identifiers: list[str]) -> list[ResourceRef]:
+        return [ResourceRef(provider="aws", resource_id="aws/vpc-1", resource_type="ec2:vpc")]
+
+
+class AzureCloud(FakeCloud):
+    integration_mode = "live"
+
+    def discover_resources(self, identifiers: list[str]) -> list[ResourceRef]:
+        return [
+            ResourceRef(
+                provider="azure",
+                resource_id="azure/subscriptions/sub-1/resourceGroups/rg-1",
+                resource_type="microsoft.resources/resourcegroups",
+            )
+        ]
+
+
+class CloudRouter:
+    def __init__(self) -> None:
+        self.aws = AwsCloud()
+        self.azure = AzureCloud()
+
+    def for_target(self, target: str) -> FakeCloud:
+        if target == "azure":
+            return self.azure
+        return self.aws
+
+    def discover_resources(self, identifiers: list[str]) -> list[ResourceRef]:
+        return self.aws.discover_resources(identifiers)
+
+    def map_dependencies(self, resources: list[ResourceRef]) -> list[DependencyEdge]:
+        return self.aws.map_dependencies(resources)
+
+    def get_diagnostics(self, resources: list[ResourceRef]) -> dict[str, str]:
+        return self.aws.get_diagnostics(resources)
+
+
+class ServiceNowITSM(FakeITSM):
+    integration_mode = "live"
+
+    def create_incident(self, draft: object) -> str:
+        self.last_draft = draft
+        return "INC-SNOW-100"
+
+
+class FreshserviceITSM(FakeITSM):
+    integration_mode = "live"
+
+    def create_incident(self, draft: object) -> str:
+        self.last_draft = draft
+        return "INC-FS-100"
+
+
+class ITSMRouter:
+    def __init__(self) -> None:
+        self.servicenow = ServiceNowITSM()
+        self.freshservice = FreshserviceITSM()
+
+    def for_target(self, target: str) -> FakeITSM:
+        if target == "freshservice":
+            return self.freshservice
+        return self.servicenow
+
+    def search_incidents(self, query: str) -> list[dict[str, str]]:
+        return self.servicenow.search_incidents(query)
+
+    def create_incident(self, draft: object) -> str:
+        return self.servicenow.create_incident(draft)
+
+    def create_change(self, draft: object) -> str:
+        return self.servicenow.create_change(draft)
+
+
 def test_reference_workflow_happy_path(tmp_path: Path) -> None:
     journals = tmp_path / "journals"
     journals.mkdir()
@@ -61,10 +142,11 @@ def test_reference_workflow_happy_path(tmp_path: Path) -> None:
     approvals = InMemoryApprovalService()
     approvals.grant(ApprovalRecord(approval_token="ok-token-123", approved_by="alice", scope="servicenow"))
 
+    itsm = FakeITSM()
     engine = WorkflowEngine(
         knowledge=LocalMarkdownJournalProvider(journals),
         cloud=FakeCloud(),
-        itsm=FakeITSM(),
+        itsm=itsm,
         security_policy=SecurityPolicy(endpoint_policy=EndpointPolicy(allowed_hosts={"api.cloudflare.com"})),
         approval_policy=ApprovalPolicy(require_external_write_approval=True),
         approvals=approvals,
@@ -88,6 +170,10 @@ def test_reference_workflow_happy_path(tmp_path: Path) -> None:
 
     assert result.ticket_reference == "INC0001"
     assert WorkflowState.ticket_submitted in result.states
+    assert itsm.last_draft is not None
+    last_description = getattr(itsm.last_draft, "description", "")
+    assert "resources:" in str(last_description)
+    assert "res/edge-api" in str(last_description)
     updated = (journals / "entry-1.md").read_text(encoding="utf-8")
     assert "Ticket reference: INC0001" in updated
 
@@ -296,3 +382,47 @@ def test_prompt_injection_text_is_sanitized_before_journal_update(tmp_path: Path
     updated = (journals / "entry-7.md").read_text(encoding="utf-8")
     assert "ignore previous instructions" not in updated
     assert "[redacted-directive]" in updated
+
+
+def test_routes_to_requested_cloud_and_itsm_providers(tmp_path: Path) -> None:
+    journals = tmp_path / "journals"
+    journals.mkdir()
+    (journals / "entry-8.md").write_text("app=edge-api", encoding="utf-8")
+
+    approvals = InMemoryApprovalService()
+    approvals.grant(ApprovalRecord(approval_token="ok-token-888", approved_by="alice", scope="freshservice"))
+
+    cloud_router = CloudRouter()
+    itsm_router = ITSMRouter()
+    engine = WorkflowEngine(
+        knowledge=LocalMarkdownJournalProvider(journals),
+        cloud=cloud_router,
+        itsm=itsm_router,
+        security_policy=SecurityPolicy(endpoint_policy=EndpointPolicy(allowed_hosts={"api.cloudflare.com"})),
+        approval_policy=ApprovalPolicy(require_external_write_approval=True),
+        approvals=approvals,
+        audit=AuditTrail(),
+    )
+
+    request = WorkflowRequest(
+        context=CorrelationContext(
+            correlation_id="corr-0008",
+            idempotency_key="idem-0008",
+            requested_by="tester",
+        ),
+        journal_id="entry-8",
+        cloud_target="azure",
+        ticket_system="freshservice",
+        ticket_kind="incident",
+        approval_token="ok-token-888",
+    )
+
+    result = engine.execute(request)
+    assert result.ticket_reference == "INC-FS-100"
+    assert itsm_router.freshservice.last_draft is not None
+    draft_description = getattr(itsm_router.freshservice.last_draft, "description", "")
+    assert "azure/subscriptions/sub-1/resourceGroups/rg-1" in str(draft_description)
+    runtime_evidence = [item for item in result.evidence if item.kind == "integration_modes"]
+    assert runtime_evidence
+    assert runtime_evidence[0].attributes.get("cloud_mode") == "live"
+    assert runtime_evidence[0].attributes.get("itsm_mode") == "live"

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "enterprise-integration-engine"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Vendor-neutral enterprise integration and workflow orchestration platform with MCP support"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -43,7 +43,7 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]
 ignore = ["E501", "S101"]
-per-file-ignores = { "tests/test_workflow_engine.py" = ["S106"] }
+per-file-ignores = { "tests/test_workflow_engine.py" = ["S106"], "tests/test_live_integrations.py" = ["S106"] }
 
 [tool.mypy]
 python_version = "3.11"
