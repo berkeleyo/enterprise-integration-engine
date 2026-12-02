@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [0.2.0] - In Development
+## [0.2.0] - 2026-12-02
 
 ### Added
 - Environment-driven live integration routing for knowledge, cloud, and ITSM providers.
@@ -16,7 +16,7 @@ All notable changes to this project are documented in this file.
 - Workflow engine now routes cloud and ITSM operations based on request target (`cloud_target`, `ticket_system`).
 - Ticket draft descriptions now include resource identifiers and diagnostic evidence keys.
 - Demonstration script now classifies workflow outcomes and integration modes in output artifacts.
-- Project version bumped to `0.2.0.dev0` on feature branch.
+- Project version finalized at `0.2.0`.
 
 ### Security
 - Approval gating remains mandatory for external write operations.

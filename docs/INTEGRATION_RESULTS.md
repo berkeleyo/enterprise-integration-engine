@@ -1,4 +1,4 @@
-# Integration Results (v0.2.0 Development)
+# Integration Results (v0.2.0)
 
 Record the actual outcomes of live and simulated runs here.
 
@@ -71,7 +71,6 @@ Latest runtime snapshot (from `artifacts/mcp_e2e_demo_result.json`):
 
 Clearly classify each operation:
 
-- Live executed:
 - Live executed:
 	- MCP server runtime/tool invocation
 	- AWS credentialed path attempted (failed due expired local SSO token)

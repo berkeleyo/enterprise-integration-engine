@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "enterprise-integration-engine"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Vendor-neutral enterprise integration and workflow orchestration platform with MCP support"
 readme = "README.md"
 requires-python = ">=3.11"

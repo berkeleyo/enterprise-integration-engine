@@ -11,6 +11,7 @@ This project is not a chatbot. It provides governed enterprise integration capab
 - Version target: `v0.2.0`
 - Support level: engineering reference implementation
 - Production claim: not production-certified
+- Repository status: stable `v0.2.0` reference baseline
 
 ## Verified vs simulated behavior
 
@@ -191,6 +192,7 @@ The demonstration remains read-only for cloud providers. External write operatio
 - Default runtime uses in-process demo cloud and ITSM providers for reproducible behavior.
 - No background worker, distributed lock, or persistent audit database in this version.
 - No live credentialed integration tests run in public CI.
+- AWS live-mode execution depends on valid local AWS authentication; the recorded live attempt in this release failed because the local SSO refresh token was expired.
 - Gitleaks history scan depends on local commit history being present.
 
 ## Additional documentation
