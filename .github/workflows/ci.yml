@@ -30,8 +30,9 @@ jobs:
       - name: Pytest
         run: pytest
       - name: Install gitleaks
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/install.sh | sh -s -- -b /usr/local/bin v8.30.1
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          version: v8.30.1
       - name: Gitleaks working tree
         run: gitleaks detect --source . --no-git --redact
       - name: Gitleaks git history
