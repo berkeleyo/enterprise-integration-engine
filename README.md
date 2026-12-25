@@ -203,4 +203,4 @@ The demonstration remains read-only for cloud providers. External write operatio
 
 ## Consultancy enquiries
 
-For a governed enterprise AI, cloud, knowledge or ITSM integration pilot, [Berrystock Solutions](https://berrystocksolutions.co.uk/) offers independent enterprise engineering consultancy. Each implementation requires an agreed scope, access boundaries and environment-specific validation. This reference implementation is not a production-certified product.
+For a governed enterprise AI, cloud, knowledge or ITSM integration pilot, [Berrystock Solutions](https://berrystocksolutions.co.uk/mcp-integration/) offers independent enterprise engineering consultancy. Each implementation requires an agreed scope, access boundaries and environment-specific validation. This reference implementation is not a production-certified product.
