@@ -1,8 +1,15 @@
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from pathlib import Path
+from typing import Any
+
+import uvicorn
+from mcp.server.fastmcp import FastMCP
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from integration_engine.approvals.service import ApprovalRecord, InMemoryApprovalService
 from integration_engine.audit.logger import AuditTrail
@@ -285,11 +292,43 @@ def build_tool_facade() -> ToolFacade:
     return ToolFacade(engine, runtime_capabilities)
 
 
+class _BearerTokenMiddleware:
+    def __init__(self, app: ASGIApp, token: bytes) -> None:
+        self.app = app
+        self.token = token
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            headers = [value for name, value in scope["headers"] if name.lower() == b"authorization"]
+            if len(headers) == 1:
+                scheme, separator, supplied_token = headers[0].partition(b" ")
+                if (
+                    scheme.lower() == b"bearer"
+                    and separator == b" "
+                    and secrets.compare_digest(supplied_token, self.token)
+                ):
+                    await self.app(scope, receive, send)
+                    return
+            response = JSONResponse(
+                {"error": "Unauthorized"},
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer", "Cache-Control": "no-store"},
+            )
+            await response(scope, receive, send)
+            return
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 1008})
+            return
+        await self.app(scope, receive, send)
+
+
+def create_private_http_app(mcp: FastMCP[Any], token: str) -> ASGIApp:
+    if not 32 <= len(token) <= 512 or re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", token) is None:
+        raise ValueError("MCP_BEARER_TOKEN must be 32-512 ASCII bearer-token characters")
+    return _BearerTokenMiddleware(mcp.streamable_http_app(), token.encode("ascii"))
+
+
 def main() -> None:
-    try:
-        from mcp.server.fastmcp import FastMCP
-    except Exception as exc:  # pragma: no cover
-        raise RuntimeError("Official MCP SDK is required. Install dependency 'mcp'.") from exc
 
     facade = build_tool_facade()
     mcp = FastMCP("enterprise-integration-engine")
@@ -307,12 +346,12 @@ def main() -> None:
         mcp.run(transport="stdio")
         return
 
-    # Streamable HTTP mode is enabled when MCP SDK supports it.
     if transport == "streamable-http":
         auth_token = os.getenv("MCP_BEARER_TOKEN")
         if not auth_token:
             raise RuntimeError("MCP_BEARER_TOKEN must be set for streamable-http mode")
-        mcp.run(transport="streamable-http")
+        app = create_private_http_app(mcp, auth_token)
+        uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
         return
 
     raise RuntimeError(f"Unsupported transport: {transport}")

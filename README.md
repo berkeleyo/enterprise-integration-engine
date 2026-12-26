@@ -103,8 +103,8 @@ Run the integration server over stdio:
 .venv/bin/enterprise-integration-engine
 ```
 
-Do not expose the streamable HTTP transport: its token presence check does not
-authenticate incoming requests. See [SECURITY.md](SECURITY.md).
+The optional streamable HTTP transport requires a bearer token on every request
+and binds to loopback only. Keep it private; see [SECURITY.md](SECURITY.md).
 
 ## Validation gate
 

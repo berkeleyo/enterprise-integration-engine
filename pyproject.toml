@@ -18,7 +18,9 @@ dependencies = [
   "azure-mgmt-resource>=24.0.0,<25",
   "boto3>=1.35,<2",
   "structlog>=25.4,<26",
+  "starlette>=0.27,<2",
   "typing-extensions>=4.12,<5",
+  "uvicorn>=0.30,<1",
 ]
 
 [project.optional-dependencies]
@@ -56,6 +58,12 @@ packages = ["integration_engine"]
 [[tool.mypy.overrides]]
 module = ["boto3", "botocore", "botocore.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Newer rpds stubs use Python 3.12 syntax while this project targets 3.11.
+module = ["rpds", "rpds.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers --cov=integration_engine --cov-report=term-missing --cov-fail-under=80"

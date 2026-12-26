@@ -27,9 +27,17 @@
 - AWS IAM role and environment credential chain supported.
 - Cloudflare and ITSM tokens must be provided via environment variables or secret stores.
 
-## MCP transport limitation
+## MCP transport
 
-The streamable-http startup check requires `MCP_BEARER_TOKEN`, but the server
-does not currently verify that token on incoming requests. Use stdio for local
-demonstrations; do not expose streamable-http until authentication and
-authorization are implemented and tested.
+The default stdio transport is appropriate for local demonstrations. Optional
+streamable HTTP binds to `127.0.0.1:8000` and requires `MCP_BEARER_TOKEN` on
+every HTTP request. Configure a unique, cryptographically random token of at
+least 32 ASCII bearer-token characters, keep it out of source control and logs,
+and rotate it by restarting the server with a new token. Length validation
+does not establish token randomness.
+
+The HTTP mode uses one shared static token: it does not provide OAuth, scoped
+permissions, per-user identity, TLS, revocation without restart or protection
+against other local users who can obtain the token. Keep it private; do not
+proxy, tunnel or expose it to a network until independent security review and
+appropriate production authentication, authorization and transport controls.
