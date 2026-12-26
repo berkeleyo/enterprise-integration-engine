@@ -160,6 +160,8 @@ For a loopback-only A2A demonstration using the simulated cloud provider, see
 [A2A simulated diagnostics](examples/a2a/README.md).
 For local, privacy-conscious workflow tracing, see
 [OpenTelemetry demonstration](examples/observability/README.md).
+For synthetic diagnostics using a local Ollama model, see
+[local inference demonstration](examples/local_inference/README.md).
 
 ## Live interoperability demonstration
 
