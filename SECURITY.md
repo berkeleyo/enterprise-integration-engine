@@ -26,3 +26,10 @@
 - Azure managed identity and environment credential chain supported.
 - AWS IAM role and environment credential chain supported.
 - Cloudflare and ITSM tokens must be provided via environment variables or secret stores.
+
+## MCP transport limitation
+
+The streamable-http startup check requires `MCP_BEARER_TOKEN`, but the server
+does not currently verify that token on incoming requests. Use stdio for local
+demonstrations; do not expose streamable-http until authentication and
+authorization are implemented and tested.

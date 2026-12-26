@@ -103,6 +103,9 @@ Run the integration server over stdio:
 .venv/bin/enterprise-integration-engine
 ```
 
+Do not expose the streamable HTTP transport: its token presence check does not
+authenticate incoming requests. See [SECURITY.md](SECURITY.md).
+
 ## Validation gate
 
 ```bash
@@ -153,6 +156,8 @@ Expected outcome:
 For a separate local policy-as-code example, see
 [OPA ITSM authorization](examples/authorization/README.md). It evaluates synthetic
 inputs only; it is not connected to the workflow engine or a production identity system.
+For a loopback-only A2A demonstration using the simulated cloud provider, see
+[A2A simulated diagnostics](examples/a2a/README.md).
 
 ## Live interoperability demonstration
 
