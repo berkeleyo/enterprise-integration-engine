@@ -1,0 +1,16 @@
+{
+  "principal": {"id": "agent-a", "tenant": "tenant-a", "authenticated": true},
+  "action": "itsm.create_incident",
+  "resource": {"tenant": "tenant-a", "system": "servicenow"},
+  "request_id": "request-1",
+  "now_unix": 1000,
+  "approval": {
+    "approved": true,
+    "request_id": "request-1",
+    "subject": "agent-a",
+    "tenant": "tenant-a",
+    "system": "servicenow",
+    "action": "itsm.create_incident",
+    "expires_at_unix": 1100
+  }
+}

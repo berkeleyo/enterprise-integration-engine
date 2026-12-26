@@ -150,6 +150,10 @@ Expected outcome:
 - The journal file is updated with correlation and ticket reference audit details.
 - JSON evidence is written to `artifacts/mcp_e2e_demo_result.json`.
 
+For a separate local policy-as-code example, see
+[OPA ITSM authorization](examples/authorization/README.md). It evaluates synthetic
+inputs only; it is not connected to the workflow engine or a production identity system.
+
 ## Live interoperability demonstration
 
 To execute live operations within explicit boundaries:
