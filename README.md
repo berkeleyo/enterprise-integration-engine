@@ -158,6 +158,8 @@ For a separate local policy-as-code example, see
 inputs only; it is not connected to the workflow engine or a production identity system.
 For a loopback-only A2A demonstration using the simulated cloud provider, see
 [A2A simulated diagnostics](examples/a2a/README.md).
+For local, privacy-conscious workflow tracing, see
+[OpenTelemetry demonstration](examples/observability/README.md).
 
 ## Live interoperability demonstration
 

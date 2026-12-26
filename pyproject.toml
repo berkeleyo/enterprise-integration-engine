@@ -27,6 +27,9 @@ dependencies = [
 a2a-demo = [
   "a2a-sdk[http-server]==1.4.1",
 ]
+observability-demo = [
+  "opentelemetry-sdk>=1.30,<2",
+]
 dev = [
   "pytest>=9.0.3,<10",
   "pytest-cov>=6,<7",
